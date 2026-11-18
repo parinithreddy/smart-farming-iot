@@ -1,0 +1,149 @@
+{
+  "trained_at": "2026-11-17T21:28:28",
+  "dataset": {
+    "readings": 12960,
+    "days": 45.0,
+    "interval_minutes": 5,
+    "split": "Time-based: first 80% of days for training, last 20% for testing"
+  },
+  "classifier": {
+    "target": "Soil moisture falls below the crop's dry threshold within 3 hours",
+    "horizon_hours": 3,
+    "train_rows": 30912,
+    "test_rows": 7629,
+    "positive_rate": 0.107,
+    "best": "Logistic Regression",
+    "models": [
+      {
+        "name": "Logistic Regression",
+        "accuracy": 0.9855,
+        "precision": 0.9532,
+        "recall": 0.9037,
+        "f1": 0.9278,
+        "roc_auc": 0.9978,
+        "train_seconds": 0.05
+      },
+      {
+        "name": "Decision Tree",
+        "accuracy": 0.9824,
+        "precision": 0.914,
+        "recall": 0.9163,
+        "f1": 0.9152,
+        "roc_auc": 0.9728,
+        "train_seconds": 0.06
+      },
+      {
+        "name": "Random Forest",
+        "accuracy": 0.9793,
+        "precision": 0.904,
+        "recall": 0.8948,
+        "f1": 0.8994,
+        "roc_auc": 0.9968,
+        "train_seconds": 0.78
+      },
+      {
+        "name": "SVM (RBF)",
+        "accuracy": 0.9844,
+        "precision": 0.9187,
+        "recall": 0.9316,
+        "f1": 0.9251,
+        "roc_auc": 0.998,
+        "train_seconds": 0.72
+      },
+      {
+        "name": "Neural Network (MLP)",
+        "accuracy": 0.9839,
+        "precision": 0.9464,
+        "recall": 0.8948,
+        "f1": 0.9199,
+        "roc_auc": 0.9977,
+        "train_seconds": 4.22
+      }
+    ],
+    "confusion_matrix": {
+      "tn": 6805,
+      "fp": 35,
+      "fn": 76,
+      "tp": 713
+    },
+    "feature_importance": [
+      {
+        "feature": "soil_moisture",
+        "importance": 0.6531
+      },
+      {
+        "feature": "moisture_min",
+        "importance": 0.4669
+      },
+      {
+        "feature": "temperature",
+        "importance": 0.1328
+      },
+      {
+        "feature": "vpd",
+        "importance": 0.033
+      },
+      {
+        "feature": "hour_sin",
+        "importance": 0.0148
+      },
+      {
+        "feature": "humidity",
+        "importance": 0.0115
+      },
+      {
+        "feature": "hour_cos",
+        "importance": 0.0088
+      }
+    ]
+  },
+  "forecast": {
+    "model": "Random Forest Regressor (one per horizon)",
+    "horizons": [
+      {
+        "hours": 1,
+        "mae": 0.47,
+        "baseline_mae": 1.36,
+        "r2": 0.614
+      },
+      {
+        "hours": 2,
+        "mae": 0.54,
+        "baseline_mae": 2.63,
+        "r2": 0.828
+      },
+      {
+        "hours": 3,
+        "mae": 0.64,
+        "baseline_mae": 3.88,
+        "r2": 0.883
+      },
+      {
+        "hours": 4,
+        "mae": 0.74,
+        "baseline_mae": 5.12,
+        "r2": 0.908
+      },
+      {
+        "hours": 5,
+        "mae": 0.87,
+        "baseline_mae": 6.33,
+        "r2": 0.915
+      },
+      {
+        "hours": 6,
+        "mae": 1.11,
+        "baseline_mae": 7.52,
+        "r2": 0.892
+      }
+    ]
+  },
+  "anomaly": {
+    "method": "Isolation Forest + sudden-jump rule (>15% vs recent median)",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "faulty_in_test": 13,
+    "flagged": 13
+  }
+}

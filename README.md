@@ -1,0 +1,99 @@
+# Smart Farming IoT Kit — AI-Based Irrigation Recommendation
+
+Mini project (24AIM57). Sensors → ESP32 → FastAPI backend → ML recommendation → web dashboard → pump.
+
+## Folder layout
+
+| Folder | What it is |
+|---|---|
+| `backend/` | FastAPI server, SQLite database (`backend/data/farm.db`), irrigation recommender |
+| `simulator/` | Fake ESP32 that sends sensor readings until the real hardware is ready |
+| `frontend/` | React + Vite + Tailwind + Recharts dashboard |
+| `ml/` | Dataset script and model training (`make_dataset.py`, `train.py`) |
+| `backend/models/` | Trained models + `metrics.json` (created by `ml/train.py`) |
+
+## First-time setup
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+cd ..\frontend
+npm install
+cd ..
+backend\.venv\Scripts\python ml\make_dataset.py
+backend\.venv\Scripts\python ml\train.py
+```
+Training takes about 15 seconds. Without trained models the backend falls back to rules.
+
+## Run it (three terminals)
+
+**Terminal 1 – backend**
+```powershell
+cd backend
+.venv\Scripts\python -m uvicorn main:app --reload --port 8000
+```
+Interactive API docs: http://127.0.0.1:8000/docs
+
+**Terminal 2 – simulator**
+```powershell
+backend\.venv\Scripts\python simulator\simulator.py --backfill-hours 168
+```
+`--backfill-hours 168` creates a week of history the first time (skip it on later runs).
+Other options: `--speed 1200` (faster drying), `--anomalies` (faulty readings), `--start-moisture 30`.
+
+**Terminal 3 – website**
+```powershell
+cd frontend
+npm run dev
+```
+Open http://localhost:5173
+
+## Website pages
+
+| Page | What it shows |
+|---|---|
+| Dashboard | Live moisture / temperature / humidity / pump, AI recommendation with confidence, 6-hour moisture chart, quick pump button |
+| History | 1h–30d charts with dry/target lines, avg/min/max, CSV download |
+| AI Insights | Live dry-risk prediction + 6 h moisture forecast, model comparison, feature importance, confusion matrix, forecast accuracy, sensor faults |
+| Pump Control | AI-automatic vs manual mode, start/stop with duration, irrigation log |
+| Settings | Crop presets and moisture thresholds |
+
+## API
+
+| Method | Path | Used by | Purpose |
+|---|---|---|---|
+| POST | `/api/readings` | ESP32 | Send `{soil_moisture, temperature, humidity}`; reply contains the pump command |
+| GET | `/api/readings/latest` | Dashboard | Latest reading + device online/offline |
+| GET | `/api/readings?range=24h` | Dashboard | Chart history (`1h`, `6h`, `24h`, `7d`, `30d`) |
+| GET | `/api/readings/export.csv?range=7d` | Dashboard | Download data as CSV |
+| GET | `/api/recommendation` | Dashboard | Current irrigation recommendation |
+| GET / POST | `/api/pump` | Dashboard | Pump status / manual `{action: "on"\|"off", duration_minutes}` |
+| GET | `/api/pump/command` | ESP32 | Poll pump state separately |
+| GET | `/api/pump/log` | Dashboard | Irrigation history |
+| GET / PUT | `/api/settings` | Dashboard | Mode (`auto`/`manual`), crop, moisture thresholds |
+
+## Machine learning
+
+| Part | Model | What it does |
+|---|---|---|
+| Irrigation classifier | Best of Logistic Regression, Decision Tree, Random Forest, SVM, Neural Network (MLP), chosen by F1 | Predicts whether soil moisture will drop below the crop's dry threshold within 3 hours |
+| Moisture forecast | Random Forest Regressor, one per horizon | Soil moisture 1–6 hours ahead if not watered |
+| Fault detection | Isolation Forest + sudden-jump rule | Flags faulty sensor values; they are ignored for pump control |
+
+Features: soil moisture, temperature, humidity, vapour pressure deficit, time of day (sin/cos), crop dry threshold.
+Evaluation uses a time-based split (first 80% of days train, last 20% test) so the model is tested on days it never saw.
+Shared feature code lives in `backend/ml_features.py`, so training and live prediction use identical features.
+
+Extra API endpoints: `GET /api/model/metrics`, `GET /api/forecast`, `GET /api/anomalies`.
+
+To retrain on data stored by the real ESP32: `backend\.venv\Scripts\python ml\make_dataset.py --from-db`, then `ml\train.py`.
+
+## How the pump decision works
+
+- **Auto mode:** on every reading the recommender decides. If it says *irrigate*, the pump runs for the
+  recommended minutes, and stops early once soil moisture reaches the target.
+- **Manual mode:** only the dashboard buttons control the pump.
+- `backend/recommender.py` uses the trained classifier (irrigate if dry-risk ≥ 50% or already below the
+  threshold) and falls back to rules if no model is trained. Duration is calculated from the gap to the target.
+- A reading that jumps suddenly (e.g. to 0%) is treated as a sensor fault and cannot switch the pump on.

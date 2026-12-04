@@ -8,6 +8,8 @@ Mini project (24AIM57). Sensors → ESP32 → FastAPI backend → ML recommendat
 |---|---|
 | `backend/` | FastAPI server, SQLite database (`backend/data/farm.db`), irrigation recommender |
 | `simulator/` | Fake ESP32 that sends sensor readings until the real hardware is ready |
+| `firmware/` | ESP32 program (Arduino IDE): soil sensor → GPIO 34, DHT22 → GPIO 4, relay → GPIO 26 |
+| `images/hardware/` | Photos of the components used in the prototype |
 | `frontend/` | React + Vite + Tailwind + Recharts dashboard |
 | `ml/` | Dataset script and model training (`make_dataset.py`, `train.py`) |
 | `backend/models/` | Trained models + `metrics.json` (created by `ml/train.py`) |

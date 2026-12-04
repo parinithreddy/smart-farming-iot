@@ -1,6 +1,28 @@
-# Smart Farming IoT Kit — AI-Based Irrigation Recommendation
+﻿# Smart Farming IoT Kit â€” AI-Based Irrigation Recommendation
 
-Mini project (24AIM57). Sensors → ESP32 → FastAPI backend → ML recommendation → web dashboard → pump.
+Mini Project-I (24AIM57), Department of AI & ML, New Horizon College of Engineering.
+**Team:** Parinith N Reddy (1NH24AI102), Premchand (1NH24AI108)
+
+Sensors â†’ ESP32 â†’ FastAPI backend â†’ ML recommendation â†’ web dashboard â†’ pump.
+Instead of watering at a fixed moisture threshold, the system predicts whether the soil will become dry
+within the next 3 hours (Logistic Regression, 92.8% F1, chosen from 5 benchmarked models), forecasts soil
+moisture 1â€“6 hours ahead, explains each decision, and blocks faulty sensor readings from switching the pump.
+
+## Documents
+
+| Document | |
+|---|---|
+| Project report | [PDF](docs/Project_Report.pdf) Â· [Word](docs/Project_Report.docx) |
+| Review 2 presentation | [PowerPoint](docs/Review2_Presentation.pptx) |
+| Review 1 presentation | [PowerPoint](docs/Review1_Presentation.pptx) |
+
+## Screenshots
+
+| Live dashboard | AI insights |
+|---|---|
+| ![Dashboard](images/screens/dashboard.png) | ![AI insights](images/screens/insights_top.png) |
+
+![Hardware components](images/hardware/all_components.jpg)
 
 ## Folder layout
 
@@ -8,11 +30,12 @@ Mini project (24AIM57). Sensors → ESP32 → FastAPI backend → ML recommendat
 |---|---|
 | `backend/` | FastAPI server, SQLite database (`backend/data/farm.db`), irrigation recommender |
 | `simulator/` | Fake ESP32 that sends sensor readings until the real hardware is ready |
-| `firmware/` | ESP32 program (Arduino IDE): soil sensor → GPIO 34, DHT22 → GPIO 4, relay → GPIO 26 |
+| `firmware/` | ESP32 program (Arduino IDE): soil sensor â†’ GPIO 34, DHT22 â†’ GPIO 4, relay â†’ GPIO 26 |
 | `images/hardware/` | Photos of the components used in the prototype |
 | `frontend/` | React + Vite + Tailwind + Recharts dashboard |
 | `ml/` | Dataset script and model training (`make_dataset.py`, `train.py`) |
 | `backend/models/` | Trained models + `metrics.json` (created by `ml/train.py`) |
+| `docs/` | Project report and review presentations |
 
 ## First-time setup
 
@@ -30,21 +53,21 @@ Training takes about 15 seconds. Without trained models the backend falls back t
 
 ## Run it (three terminals)
 
-**Terminal 1 – backend**
+**Terminal 1 â€“ backend**
 ```powershell
 cd backend
 .venv\Scripts\python -m uvicorn main:app --reload --port 8000
 ```
 Interactive API docs: http://127.0.0.1:8000/docs
 
-**Terminal 2 – simulator**
+**Terminal 2 â€“ simulator**
 ```powershell
 backend\.venv\Scripts\python simulator\simulator.py --backfill-hours 168
 ```
 `--backfill-hours 168` creates a week of history the first time (skip it on later runs).
 Other options: `--speed 1200` (faster drying), `--anomalies` (faulty readings), `--start-moisture 30`.
 
-**Terminal 3 – website**
+**Terminal 3 â€“ website**
 ```powershell
 cd frontend
 npm run dev
@@ -56,7 +79,7 @@ Open http://localhost:5173
 | Page | What it shows |
 |---|---|
 | Dashboard | Live moisture / temperature / humidity / pump, AI recommendation with confidence, 6-hour moisture chart, quick pump button |
-| History | 1h–30d charts with dry/target lines, avg/min/max, CSV download |
+| History | 1hâ€“30d charts with dry/target lines, avg/min/max, CSV download |
 | AI Insights | Live dry-risk prediction + 6 h moisture forecast, model comparison, feature importance, confusion matrix, forecast accuracy, sensor faults |
 | Pump Control | AI-automatic vs manual mode, start/stop with duration, irrigation log |
 | Settings | Crop presets and moisture thresholds |
@@ -80,7 +103,7 @@ Open http://localhost:5173
 | Part | Model | What it does |
 |---|---|---|
 | Irrigation classifier | Best of Logistic Regression, Decision Tree, Random Forest, SVM, Neural Network (MLP), chosen by F1 | Predicts whether soil moisture will drop below the crop's dry threshold within 3 hours |
-| Moisture forecast | Random Forest Regressor, one per horizon | Soil moisture 1–6 hours ahead if not watered |
+| Moisture forecast | Random Forest Regressor, one per horizon | Soil moisture 1â€“6 hours ahead if not watered |
 | Fault detection | Isolation Forest + sudden-jump rule | Flags faulty sensor values; they are ignored for pump control |
 
 Features: soil moisture, temperature, humidity, vapour pressure deficit, time of day (sin/cos), crop dry threshold.
@@ -96,6 +119,6 @@ To retrain on data stored by the real ESP32: `backend\.venv\Scripts\python ml\ma
 - **Auto mode:** on every reading the recommender decides. If it says *irrigate*, the pump runs for the
   recommended minutes, and stops early once soil moisture reaches the target.
 - **Manual mode:** only the dashboard buttons control the pump.
-- `backend/recommender.py` uses the trained classifier (irrigate if dry-risk ≥ 50% or already below the
+- `backend/recommender.py` uses the trained classifier (irrigate if dry-risk â‰¥ 50% or already below the
   threshold) and falls back to rules if no model is trained. Duration is calculated from the gap to the target.
 - A reading that jumps suddenly (e.g. to 0%) is treated as a sensor fault and cannot switch the pump on.

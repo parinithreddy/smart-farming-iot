@@ -13,6 +13,7 @@ moisture 1â€“6 hours ahead, explains each decision, and blocks faulty senso
 | Document | |
 |---|---|
 | Project report | [PDF](docs/Project_Report.pdf) Â· [Word](docs/Project_Report.docx) |
+| Final review presentation | [PowerPoint](docs/Final_Review_Presentation.pptx) |
 | Review 2 presentation | [PowerPoint](docs/Review2_Presentation.pptx) |
 | Review 1 presentation | [PowerPoint](docs/Review1_Presentation.pptx) |
 

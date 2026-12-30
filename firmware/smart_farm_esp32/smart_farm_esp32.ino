@@ -54,6 +54,8 @@ void loop() {
     Serial.printf("raw=%d soil=%.1f%% T=%.1f H=%.1f -> HTTP %d, pump %s\n",
                   raw, soil, lastT, lastH, code, pumpOn ? "ON" : "off");
   } else {
+    digitalWrite(RELAY_PIN, LOW);   // no Wi-Fi = no stop command can arrive, so never leave the pump running
+    digitalWrite(LED_PIN, LOW);
     WiFi.reconnect();
   }
   delay(3000);
